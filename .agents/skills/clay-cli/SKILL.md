@@ -97,7 +97,7 @@ If `context/clay-preferences.md` does not exist and the user asks to build, offe
 
 1. Take the whole job in one prompt, ideally dictated. Example: "Find chief marketing officers at banks with 50 to 200 employees. Find their work emails. Use Claygent to find the last time their company sponsored an event."
 2. **Plan with Input, Action, Output before building:**
-   - **Input:** where the data starts. Check Audiences first (mode 4). Otherwise a Clay search (`clay searches query-mode reference` for the grammar), a CSV, the CRM or a webhook.
+   - **Input:** where the data starts. Check Audiences first (mode 4). Otherwise a Clay search (`clay searches query-mode reference` for the grammar), a CSV (a CSV upload trigger on the workflow), the CRM or a webhook.
    - **Start from a proven pattern** if one fits: `references/template-patterns.md` (local businesses, competitor or tool followers, job post keywords, new in role, job posts, lookalikes, mobile numbers).
    - **If the job ends in an email or message, work backwards from the copy.** List every `{variable}` in the copy, and for each one: where it comes from, the step number, and the prompt if it needs AI. Show this table. The steps in it are the workflow.
    - **Action:** what Clay does, step by step as a person would do it by hand: enrich (add a data point), qualify (decide if it fits), personalize (write something specific). Reuse anything listed under "Reuse first". Qualify before you pay: cheap checks first, and every paid step gets a run condition on the step before it. Cheapest provider first, one provider per data point unless the user agreed to a waterfall. Pick each AI step's model with `references/model-choice.md`.
@@ -114,16 +114,23 @@ If `context/clay-preferences.md` does not exist and the user asks to build, offe
 6. If anything is wrong, change the prompt or preferences (Rule 6) and rerun 5 rows. When 5 rows are right, run 10 rows (with the user's OK) and check again.
 7. Full run only after the user says OK. Report credits before and after.
 8. Read back what Clay saved for a few rows (`clay workflows runs`, `clay workflows analysis`) and show them.
-9. Save results to the right audience. For an audience enrichment workflow, `clay workflows ensure-audience-writeback <workflowId>` connects the write back step, then configure its fields.
+9. Save results to Audiences with the write to Audiences step (`upsert-audiences-record`), keyed on email or LinkedIn URL for people and domain for companies. Ask first if the records are new (CSV or search). For an `audience_enrichment` workflow, `clay workflows ensure-audience-writeback <workflowId>` adds the step. See `references/audiences.md`.
 10. Offer to save the prompt that worked to the preferences file under "Prompts that worked".
 
 ## 4. Audiences (your mini database in Clay)
 
-1. Audiences come in two types: **people** and **companies**. Never put companies in a people audience.
-2. **Before paying for data**, check what is already there: `clay audiences list --entity-type people` (or `companies`), then `clay audiences records search-count`. Only enrich or search for what is missing.
-3. **Move up-to-date tables in.** Find tables with data from the last few months (`clay tables list`, `clay tables rows`) and show the counts. Then build a workflow that reads those rows and writes them to the right audience through the write back step (`clay workflows ensure-audience-writeback`, mode 3 step 9). Dedupe against what is already in the audience first. The CLI cannot add audience records directly, the write back step is how data gets in.
-4. **Segments** are lists within the list, filters set because the message changes (CMOs vs directors of paid media, banks vs credit unions). The four default segments (TAM companies, TAM contacts, ABM tier 1 companies, ABM tier 1 contacts) only apply if you work for one company and use Audiences as your database.
-5. Keep audiences fresh with signals (`clay signals`) for job changes, new hires, funding and job posts, or a recurring agent schedule (`clay schedules`). Show the cost before turning anything on.
+Read `references/audiences.md` first. Short version: Audiences stores every person and company once (deals too, read only). An **audience** (segment) is a saved live filter over people or over companies, nothing is copied into it. The CLI reads, counts and organises. Records are written only by the "write to Audiences" step (`upsert-audiences-record`) inside a workflow.
+
+1. **Ask the database before paying.** `clay audiences records search-count --query 'count from people where ...'` (free). Check the field is filled (`is_not_null`) before trusting a filter on it. Only enrich or search for what is missing.
+2. **Get records in** (pick one, show the plan and cost first):
+   - CSV: a workflow with a CSV upload trigger and the write step at the end, then `clay workflows triggers csv upload` and `csv run --limit 5`.
+   - New people or companies from Clay search: an upsert workflow wrapped in a routine (`clay routines create workflow`), run over the search results.
+   - CRM: connected in the Clay app.
+   - Old tables with recent data (`clay tables list`, `clay tables rows`, show the counts): a workflow that reads the rows and ends with the write step.
+   Always write people with email or LinkedIn URL and companies with a clean domain. Those are the lookup keys that stop duplicates. Store where each record came from in a "List source" field.
+3. **Segments** are lists within the list, made because the message changes (CMOs vs directors of paid media, banks vs credit unions). Also make a work queue segment (for example "People with no email") and a do not contact segment. Name every segment so a newcomer knows what is in it, and archive test ones. The four default segments (TAM companies, TAM contacts, ABM tier 1 companies, ABM tier 1 contacts) only apply if you work for one company and use Audiences as your database.
+4. **Enrich a segment:** a workflow triggered by the segment, then the write step back onto the same records. For workflows of type `audience_enrichment`, `clay workflows ensure-audience-writeback <workflowId>` adds that step. Test with `clay workflows runs test <workflowId> --audience-segment <segmentId> --limit 5`.
+5. **Keep audiences fresh** with signals (`clay signals`) for job changes, new hires, funding and job posts, or a recurring schedule (`clay schedules`). Show the cost before turning anything on.
 
 ## 5. Improve and reuse
 
