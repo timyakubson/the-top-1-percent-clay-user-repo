@@ -65,10 +65,17 @@ If `context/clay-preferences.md` does not exist and the user asks to build, offe
 2. **Study each workspace, one at a time, read only.** For each workspace on the list:
    - `clay workspaces switch <id>`, then `clay workspaces current` to confirm.
    - Review with read commands only: `clay tables list` (in shared workspaces add `--filter owner.id=<their user id from clay whoami>` to see only their own tables), `clay workbooks list`, `clay tables columns`, `clay functions list`, `clay claygents list`, `clay routines list`. Never create, run or change anything in a workspace you are studying.
-   - Big workspace? Ask which tables are their best or most used, or start with the 20 most recently created. Skip tests and copies.
-   - Write notes to `context/clay-training/<workspace name>.md`: naming, structure, enrichments and providers, connections with their own API keys, Claygents and functions worth reusing.
+   - **Confirm the examples with the user before studying anything.** Show a numbered shortlist of their tables (name, workbook, created date; up to 20 at a time, newest first, tests and copies left out) and ask them to mark each one:
+     - **Good:** "this is how I like to build"
+     - **Avoid:** "built, but I don't like how" (ask for one line on why: too many columns, wrong provider, messy naming, too expensive, poor results)
+     - **Skip:** not relevant (old, test, someone else's style)
+     They can answer in one line, for example "good: 1, 4, 7. avoid: 2 (waterfall too expensive), 9. skip the rest". Only study tables marked good or avoid. If nothing is marked good in a workspace, ask whether to skip that workspace.
+   - Study the **good** tables for patterns to copy, and the **avoid** tables for patterns never to repeat, using the user's reason as the rule.
+   - Write notes to `context/clay-training/<workspace name>.md`: the tables marked good and avoid (with the reasons), naming, structure, enrichments and providers, connections with their own API keys, Claygents and functions worth reusing.
 3. **Merge into one preferences file.** Write `context/clay-preferences.md` from `context/clay-preferences.example.md`:
-   - patterns that repeat across workspaces become the rules
+   - patterns that repeat across the good tables become the rules, with the table names listed as examples
+   - patterns from the avoid tables go under "Never do this", each with the user's reason
+   - if a pattern shows up in both good and avoid tables, ask which way they want it
    - where workspaces disagree (for example two naming styles), show both and ask which wins
    - connections and API keys belong to one workspace and do not carry over, so list them per workspace and mark which ones the build workspace still needs
    - client specific details (their ICP, their messaging) stay in that workspace's notes, not in the general rules

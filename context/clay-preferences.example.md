@@ -11,6 +11,15 @@ Copy this file to `context/clay-preferences.md`, or let the `clay-cli` skill wri
 |---|---|
 | <name> | <e.g. ZenRows, LeadMagic> |
 
+## Example tables
+| Workspace | Table | Good or avoid | Why |
+|---|---|---|---|
+| <name> | <table> | good | <what to copy> |
+| <name> | <table> | avoid | <e.g. waterfall too expensive> |
+
+## Never do this
+- <pattern from an avoid table, with the reason>
+
 ## Safety
 - Never run more than 5 rows on a test without my OK.
 - Show the credit cost before any run. Check the balance before and after.
