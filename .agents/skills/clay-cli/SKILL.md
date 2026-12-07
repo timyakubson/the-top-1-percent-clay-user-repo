@@ -64,7 +64,9 @@ If `context/clay-preferences.md` does not exist and the user asks to build, offe
    - Confirm the final list with `clay workspaces list`.
 2. **Study each workspace, one at a time, read only.** For each workspace on the list:
    - `clay workspaces switch <id>`, then `clay workspaces current` to confirm.
-   - Review with read commands only: `clay tables list` (in shared workspaces add `--filter owner.id=<their user id from clay whoami>` to see only their own tables), `clay workbooks list`, `clay tables columns`, `clay functions list`, `clay claygents list`, `clay routines list`. Never create, run or change anything in a workspace you are studying.
+   - Review with read commands only: `clay tables list` and `clay workbooks list` (both page with `--limit 100` and `--cursor`; in shared workspaces add `--filter owner.id=<their user id from clay whoami>` to see only their own tables), `clay functions list`, `clay claygents list`, `clay routines list`. Never create, run or change anything in a workspace you are studying.
+   - To study a table in depth, use `clay tables columns get <tableId>`: it returns every column with its provider, inputs, run condition and prompt. (`columns list` only gives names.)
+   - **Free workspaces cannot be read.** Table reads need a paid or trial plan (`auth_forbidden` otherwise). Workaround: open the workbook's share link, click "Create workbook using template" and copy it into a paid or trial workspace the user can read, then study the copy there. A share link opened without signing in only shows table names, column counts and credit estimates, not the columns.
    - **Confirm the examples with the user before studying anything.** Show a numbered shortlist of their tables (name, workbook, created date; up to 20 at a time, newest first, tests and copies left out) and ask them to mark each one:
      - **Good:** "this is how I like to build"
      - **Avoid:** "built, but I don't like how" (ask for one line on why: too many columns, wrong provider, messy naming, too expensive, poor results)
@@ -87,7 +89,8 @@ If `context/clay-preferences.md` does not exist and the user asks to build, offe
 7. **Add their rules.** Offer these examples and write the ones they want:
    - "Scrape websites with my own ZenRows key, not Clay's scrape website action."
    - "Run Claygent first. Keep the answer if confidence is medium or higher. If low or not found, send it to Exa as a backup."
-   - "Find emails cheapest first. Stop at the first verified email."
+   - "Find emails cheapest first with the finders I already have connected. Stop at the first verified email."
+   - "My AI provider is Claude / Gemini / GPT" (whichever keys they have connected in Clay), so every AI step uses it. See `references/model-choice.md`.
    - A naming pattern, for example `Client - ICP - date`.
 
 ## 3. Build (a workflow from one prompt)
@@ -95,30 +98,37 @@ If `context/clay-preferences.md` does not exist and the user asks to build, offe
 1. Take the whole job in one prompt, ideally dictated. Example: "Find chief marketing officers at banks with 50 to 200 employees. Find their work emails. Use Claygent to find the last time their company sponsored an event."
 2. **Plan with Input, Action, Output before building:**
    - **Input:** where the data starts. Check Audiences first (mode 4). Otherwise a Clay search (`clay searches query-mode reference` for the grammar), a CSV, the CRM or a webhook.
-   - **Action:** what Clay does, step by step as a person would do it by hand: enrich (add a data point), qualify (decide if it fits), personalize (write something specific). Reuse anything listed under "Reuse first". Cheapest provider first, one provider per data point unless the user agreed to a waterfall.
+   - **Start from a proven pattern** if one fits: `references/template-patterns.md` (local businesses, competitor or tool followers, job post keywords, new in role, job posts, lookalikes, mobile numbers).
+   - **If the job ends in an email or message, work backwards from the copy.** List every `{variable}` in the copy, and for each one: where it comes from, the step number, and the prompt if it needs AI. Show this table. The steps in it are the workflow.
+   - **Action:** what Clay does, step by step as a person would do it by hand: enrich (add a data point), qualify (decide if it fits), personalize (write something specific). Reuse anything listed under "Reuse first". Qualify before you pay: cheap checks first, and every paid step gets a run condition on the step before it. Cheapest provider first, one provider per data point unless the user agreed to a waterfall. Pick each AI step's model with `references/model-choice.md`.
    - **Output:** the audience the results go back to, plus any destination (sequencer, CRM, LinkedIn tool).
    - **Cost:** credits per row and for the full list.
    Show the plan. Wait for OK.
 3. Build it as a workflow, following `clay:workflows`.
-4. Run 5 rows. Show every column for those rows and ask the user to check them by hand: right people? real emails? is the Claygent answer sourced?
-5. If anything is wrong, change the prompt or preferences (Rule 6) and rerun 5 rows.
-6. Full run only after the user says OK. Report credits before and after.
-7. Read back what Clay saved for a few rows (`clay workflows runs`, `clay workflows analysis`) and show them.
-8. Save results to the right audience. For an audience enrichment workflow, `clay workflows ensure-audience-writeback <workflowId>` connects the write back step, then configure its fields.
-9. Offer to save the prompt that worked to the preferences file under "Prompts that worked".
+   - **Name every step so a newcomer can follow it:** `Input N -> what`, `Step N -> verb + what`, `Check N -> ICP or not?`, `Output N -> what`. Put instructions for the next person in the name, for example `(change job titles here)`.
+   - **Email waterfall:** use the email finders and validators the user **already has connected** (their keys, listed in the preferences file), cheapest first. Check what exists with the workspace's connections before adding any. Validate every found email and stop at the first valid one. If none are found, fall back to the cheapest proven Claygent (Improve mode), then validate its answer too. A final "master email" step takes the first valid email in waterfall order.
+   - **Clean names before they reach copy** with `references/normalisation-prompts.md` (full name, first name, company name). Fallback first name: "there".
+   - **Personalised first lines:** pick from `references/first-liners.md`, preferring data the workflow already has.
+4. **Before any data goes in:** check that auto run is off, or that every paid step is gated. Never let an import trigger a full run.
+5. Run 5 rows. Show every column for those rows and ask the user to check them by hand: right people? real emails? is the Claygent answer sourced? Test each filter on one row that should pass and one that should fail.
+6. If anything is wrong, change the prompt or preferences (Rule 6) and rerun 5 rows. When 5 rows are right, run 10 rows (with the user's OK) and check again.
+7. Full run only after the user says OK. Report credits before and after.
+8. Read back what Clay saved for a few rows (`clay workflows runs`, `clay workflows analysis`) and show them.
+9. Save results to the right audience. For an audience enrichment workflow, `clay workflows ensure-audience-writeback <workflowId>` connects the write back step, then configure its fields.
+10. Offer to save the prompt that worked to the preferences file under "Prompts that worked".
 
 ## 4. Audiences (your mini database in Clay)
 
 1. Audiences come in two types: **people** and **companies**. Never put companies in a people audience.
 2. **Before paying for data**, check what is already there: `clay audiences list --entity-type people` (or `companies`), then `clay audiences records search-count`. Only enrich or search for what is missing.
-3. **Move up-to-date tables in.** Find tables with data from the last few months (`clay tables list`, `clay tables rows`) and show the counts. Then build a workflow that reads those rows and writes them to the right audience through the write back step (`clay workflows ensure-audience-writeback`, mode 3 step 8). Dedupe against what is already in the audience first. The CLI cannot add audience records directly, the write back step is how data gets in.
+3. **Move up-to-date tables in.** Find tables with data from the last few months (`clay tables list`, `clay tables rows`) and show the counts. Then build a workflow that reads those rows and writes them to the right audience through the write back step (`clay workflows ensure-audience-writeback`, mode 3 step 9). Dedupe against what is already in the audience first. The CLI cannot add audience records directly, the write back step is how data gets in.
 4. **Segments** are lists within the list, filters set because the message changes (CMOs vs directors of paid media, banks vs credit unions). The four default segments (TAM companies, TAM contacts, ABM tier 1 companies, ABM tier 1 contacts) only apply if you work for one company and use Audiences as your database.
 5. Keep audiences fresh with signals (`clay signals`) for job changes, new hires, funding and job posts, or a recurring agent schedule (`clay schedules`). Show the cost before turning anything on.
 
 ## 5. Improve and reuse
 
 1. **Write Claygent prompts with the pattern in `references/claygent-prompts.md`** (input, one task, exact output).
-2. **Improve a Claygent before scaling it.** The user hand checks 20 to 50 rows so the right answers are known. Then rewrite and test the Claygent prompt on those rows, round by round, reporting accuracy and cost per row each round, until accuracy stops going up. Eric took a "find the owner of this local business" Claygent from about 50% to 88% correct on 1,000 rows this way, at about 0.1p per row.
+2. **Improve a Claygent before scaling it (Eric's bake-off).** The user hand checks 20 to 50 rows so the right answers are known. Then run as many Claygent variants on those same rows as it takes: tighter prompt, fewer web steps, a smaller model, a different provider's model, and a non-Claygent option (a plain AI step, or Exa). Report accuracy and cost per row for every variant, and keep going until accuracy stops going up. **The winner is the cheapest variant that hits the accuracy target, not the most accurate one.** Eric took a "find the owner of this local business" Claygent from about 50% to 88% correct on 1,000 rows this way, at about 0.1p per row, against Exa at 92% for about 0.5p. So he runs Claygent first, keeps answers with medium confidence or higher, and sends only low confidence or not found rows to Exa.
 3. **Save the winner** as a saved Claygent (template) and as a function, so every workflow reuses it. Add it to "Reuse first" in the preferences file.
 4. **Turn other repeated steps into functions:** the email waterfall, company name to domain, and every HTTP API call they use often (one function per API so the rate limit is shared).
 

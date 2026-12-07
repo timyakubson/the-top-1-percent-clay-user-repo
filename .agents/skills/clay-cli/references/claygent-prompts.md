@@ -28,7 +28,8 @@ Output just the website URL and nothing else.
 
 ## Settings
 
-- Leave the model on **Auto**. An expensive model overthinks and gives worse output.
+- Pick the model with `model-choice.md`: the user's own provider, the smallest current model that gets it right. An expensive model overthinks and gives worse output.
+- Ask for JSON with named fields (`result`, `confidence`, `reasoning`) and give a fallback ("ignore", or "no luck") so empty answers are easy to filter.
 - Sanity test first: search `{name} LinkedIn profile URL` in Google. If a person cannot find it, the AI will struggle too.
 - Test 5 rows before the full run.
 - Ask for a confidence level in the output if you plan to route low confidence answers to a backup (for example Exa).
@@ -40,7 +41,7 @@ Output just the website URL and nothing else.
 | Many empty answers | Add a second input (company domain, email domain or LinkedIn URL), tighten the task, keep the model on Auto |
 | Two answers returned | Add `Only output one, the most likely.` |
 | Same name, wrong person | Add the company domain or email domain as an input |
-| Accuracy stuck | Run the improvement loop in SKILL.md (Improve mode, step 2) |
+| Accuracy stuck | Run the bake-off in SKILL.md (Improve mode, step 2) |
 
 ## Cost notes (approximate, check Clay's pricing)
 
