@@ -1,7 +1,8 @@
 ---
 name: clay-cli
 description: >
-  The one skill for using Clay through the Clay CLI in Claude Code: set it up,
+  The one skill for using Clay through the Clay CLI in any AI coding agent
+  (Claude Code, Codex, Cursor and others): set it up,
   train it on how you build, build workflows from a spoken prompt, keep your
   data in Audiences, and turn your best Claygents into reusable functions. Use
   when someone says "set up Clay", "connect Clay", "train the CLI", "learn how
@@ -24,7 +25,7 @@ Built from Eric Nowoslawski's advice (Clay, Dec 2026) and Tim Yakubson's cohort 
 4. **No new tables.** Every new build is a workflow. Exception: someone who has never used Clay can build one or two tables in the Clay app to learn how it works, and for a Clay certification, which is graded on tables.
 5. **Read the preferences file first.** If `context/clay-preferences.md` exists, follow it. If something is built differently from the user's way, ask "Add that to your preferences file?" and write it there when they say yes.
 6. **Fix the prompt, not the output.** If a test result is wrong, change the prompt or the preferences file, then rerun the 5 rows. Never hand-edit results to make a test pass.
-7. **Exact syntax comes from Clay.** For command details use Clay's plugin skills (`clay:workflows`, `clay:audiences`, `clay:functions` via `clay:cli`, `clay:signals`, `clay:schedules`) and `clay <group> <cmd> --help`. If a command here fails, check the help text before guessing.
+7. **Exact syntax comes from Clay.** For command details use Clay's own plugin skills (`workflows`, `audiences`, `cli`, `signals`, `schedules`; in Claude Code they are called `clay:workflows` and so on) and `clay <group> <cmd> --help`. If your agent cannot invoke a plugin skill by name, find its `SKILL.md` and follow it like a runbook: `find ~/.codex ~/.cursor ~/.claude ~/.config -type f -path '*/clay/*skills/<name>/SKILL.md' 2>/dev/null`. If a command here fails, check the help text before guessing.
 8. **Never print tokens or API keys.** Sign-in happens in the browser.
 9. No em dashes or en dashes in anything you write.
 
@@ -43,10 +44,12 @@ If `context/clay-preferences.md` does not exist and the user asks to build, offe
 ## 1. Setup
 
 1. Check: `clay --version`. If it prints a version, go to step 4.
-2. Install the Clay plugin. The user types these at the Claude Code prompt, one at a time:
-   - `/plugin marketplace add clay-run/agent-plugins`
-   - `/plugin install clay@clay-plugins` (choose "Install for you")
-3. Run `/clay:setup`. It installs the `clay` command and opens the browser to sign in. On a remote machine use `clay login --device`. If `clay` is "not found", add `export PATH="$HOME/.local/bin:$PATH"` to the shell startup file. Windows: use WSL.
+2. Install Clay's plugin for the agent you are in (source: github.com/clay-run/agent-plugins, GETTING_STARTED.md):
+   - **Claude Code** (v2.1.91+): the user types `/plugin marketplace add clay-run/agent-plugins`, then `/plugin install clay@clay-plugins` (choose "Install for you").
+   - **Codex:** run `codex plugin marketplace add clay-run/agent-plugins`, then the user opens Plugins and installs **clay**.
+   - **Cursor:** clone `https://github.com/clay-run/agent-plugins.git` to a temporary folder and follow `clay/skills/setup/SKILL.md` from it like a runbook (it handles Cursor's plugin policy). Delete the clone afterwards.
+   - **Any other agent:** same as Cursor. The setup skill installs the `clay` command on its own, the plugin is optional.
+3. Run Clay's `setup` skill (`/clay:setup` in Claude Code; in other agents invoke `clay:setup` or follow its `SKILL.md` as a runbook, see Rule 7). It installs the `clay` command and opens the browser to sign in. If the agent's command timeout is shorter than 5 minutes (common in Codex), ask the user to run `clay login` in their own terminal, then check with `clay whoami`. On a remote machine use `clay login --device`. If `clay` is "not found", add `export PATH="$HOME/.local/bin:$PATH"` to the shell startup file. Windows: use WSL.
 4. Run `clay whoami` and say the workspace name. If the user has several, `clay workspaces list` and `clay workspaces switch <id>`.
 5. Run `clay credits balance` and tell the user to note it as their baseline.
 6. Once a week: `clay update --check` (or update the plugin) and show what changed.
