@@ -1,0 +1,109 @@
+---
+name: clay-cli
+description: >
+  The one skill for using Clay through the Clay CLI in Claude Code: set it up,
+  train it on how you build, build workflows from a spoken prompt, keep your
+  data in Audiences, and turn your best Claygents into reusable functions. Use
+  when someone says "set up Clay", "connect Clay", "train the CLI", "learn how
+  I build", "build a workflow", "find [people] at [companies]", "move my tables
+  to audiences", "is this already in my audiences", "improve this Claygent",
+  "make this a function", or "check my Clay costs".
+---
+
+# Clay CLI
+
+Audiences are where your data comes from. Workflows are the new table. The CLI is how you build both by describing what you want.
+
+Built from Eric Nowoslawski's advice (Clay, Dec 2026) and Tim Yakubson's cohort sessions. Clay ships changes weekly, so this skill describes the method and hands exact command syntax to Clay's own plugin skills and `clay <command> --help`.
+
+## Rules (every mode)
+
+1. **5 rows max on any test.** Never run more than 5 rows without the user typing OK.
+2. **Cost before credits.** Before any run, say the expected credit cost per row and in total. Run `clay credits balance` before and after every run and report the difference.
+3. **Right workspace.** Before building anything, run `clay whoami` and say which workspace you are in. Never build in a client's or employer's workspace unless the user names it.
+4. **No new tables.** Every new build is a workflow. Exception: someone who has never used Clay can build one or two tables in the Clay app to learn how it works, and for a Clay certification, which is graded on tables.
+5. **Read the preferences file first.** If `context/clay-preferences.md` exists, follow it. If something is built differently from the user's way, ask "Add that to your preferences file?" and write it there when they say yes.
+6. **Fix the prompt, not the output.** If a test result is wrong, change the prompt or the preferences file, then rerun the 5 rows. Never hand-edit results to make a test pass.
+7. **Exact syntax comes from Clay.** For command details use Clay's plugin skills (`clay:workflows`, `clay:audiences`, `clay:functions` via `clay:cli`, `clay:signals`, `clay:schedules`) and `clay <group> <cmd> --help`. If a command here fails, check the help text before guessing.
+8. **Never print tokens or API keys.** Sign-in happens in the browser.
+9. No em dashes or en dashes in anything you write.
+
+## Pick the mode
+
+| The user says | Mode |
+|---|---|
+| set up / connect Clay, "clay not found", login problems | 1. Setup |
+| train the CLI, learn how I build, check my costs | 2. Train |
+| build / find / enrich / any dictated job | 3. Build |
+| audiences, move my tables, "already in my audiences?" | 4. Audiences |
+| improve a Claygent, make a function, reuse this | 5. Improve |
+
+If `context/clay-preferences.md` does not exist and the user asks to build, offer Train first (one time, 20 to 30 minutes). If they are brand new to Clay, skip Train and start with the Rules.
+
+## 1. Setup
+
+1. Check: `clay --version`. If it prints a version, go to step 4.
+2. Install the Clay plugin. The user types these at the Claude Code prompt, one at a time:
+   - `/plugin marketplace add clay-run/agent-plugins`
+   - `/plugin install clay@clay-plugins` (choose "Install for you")
+3. Run `/clay:setup`. It installs the `clay` command and opens the browser to sign in. On a remote machine use `clay login --device`. If `clay` is "not found", add `export PATH="$HOME/.local/bin:$PATH"` to the shell startup file. Windows: use WSL.
+4. Run `clay whoami` and say the workspace name. If the user has several, `clay workspaces list` and `clay workspaces switch <id>`.
+5. Run `clay credits balance` and tell the user to note it as their baseline.
+6. Once a week: `clay update --check` (or update the plugin) and show what changed.
+7. No terminal at all? The Clay agent inside the Clay app can do the same builds. The trade-off: this skill and the preferences file do not apply there.
+
+## 2. Train (Eric's method)
+
+1. **Learn how they build.** If they have built Clay tables before, use `clay tables list`, `clay workbooks list`, `clay tables columns` and `clay functions list` to review them, then write `context/clay-preferences.md` from `context/clay-preferences.example.md`:
+   - how they name tables, columns, workbooks and workflows
+   - which enrichments and providers they use most
+   - which connections use their own API keys and which cost Clay credits
+   - the 5-row rule and the cost rule
+   Show the file before saving it. Ask: "Anything wrong or missing?"
+2. **Carry over what exists.** List saved Claygents (`clay claygents list`), functions and routines (`clay functions list`, `clay routines list`). Record them in the preferences file under "Reuse first" so you reuse them instead of rebuilding. Then look at the enrichments they use most and suggest templates and functions to create. Show the list, build nothing yet.
+3. **Check costs (Clay changes its data credit prices, so check the current ones).** For every provider where they use their own key, ask which plan they are on with that vendor directly. Compare their cost per lookup with Clay's current data credit price. Write the cheaper option per provider into the preferences file. Never guess a vendor's price, ask the user or check the vendor's pricing page.
+4. **Add their rules.** Offer these examples and write the ones they want:
+   - "Scrape websites with my own ZenRows key, not Clay's scrape website action."
+   - "Run Claygent first. Keep the answer if confidence is medium or higher. If low or not found, send it to Exa as a backup."
+   - "Find emails cheapest first. Stop at the first verified email."
+   - A naming pattern, for example `Client - ICP - date`.
+
+## 3. Build (a workflow from one prompt)
+
+1. Take the whole job in one prompt, ideally dictated. Example: "Find chief marketing officers at banks with 50 to 200 employees. Find their work emails. Use Claygent to find the last time their company sponsored an event."
+2. **Plan with Input, Action, Output before building:**
+   - **Input:** where the data starts. Check Audiences first (mode 4). Otherwise a Clay search (`clay searches query-mode reference` for the grammar), a CSV, the CRM or a webhook.
+   - **Action:** what Clay does, step by step as a person would do it by hand: enrich (add a data point), qualify (decide if it fits), personalize (write something specific). Reuse anything listed under "Reuse first". Cheapest provider first, one provider per data point unless the user agreed to a waterfall.
+   - **Output:** the audience the results go back to, plus any destination (sequencer, CRM, LinkedIn tool).
+   - **Cost:** credits per row and for the full list.
+   Show the plan. Wait for OK.
+3. Build it as a workflow, following `clay:workflows`.
+4. Run 5 rows. Show every column for those rows and ask the user to check them by hand: right people? real emails? is the Claygent answer sourced?
+5. If anything is wrong, change the prompt or preferences (Rule 6) and rerun 5 rows.
+6. Full run only after the user says OK. Report credits before and after.
+7. Read back what Clay saved for a few rows (`clay workflows runs`, `clay workflows analysis`) and show them.
+8. Save results to the right audience. For an audience enrichment workflow, `clay workflows ensure-audience-writeback <workflowId>` connects the write back step, then configure its fields.
+9. Offer to save the prompt that worked to the preferences file under "Prompts that worked".
+
+## 4. Audiences (your mini database in Clay)
+
+1. Audiences come in two types: **people** and **companies**. Never put companies in a people audience. Job lists: the CLI has no jobs audience, so keep job data as its own list or as signals on companies (`clay signals`), and say so.
+2. **Before paying for data**, check what is already there: `clay audiences list --entity-type people` (or `companies`), then `clay audiences records search-count`. Only enrich or search for what is missing.
+3. **Move up-to-date tables in.** Find tables with data from the last few months (`clay tables list`, `clay tables rows`) and show the counts. Two ways in, explain both and let the user pick:
+   - In the Clay app: Audiences, Sources, add the table as a source (simplest).
+   - Through a workflow that writes back to the audience (mode 3, step 8).
+   The CLI reads audience records but does not add them directly.
+4. **Segments** are lists within the list, filters set because the message changes (CMOs vs directors of paid media, banks vs credit unions). The four default segments (TAM companies, TAM contacts, ABM tier 1 companies, ABM tier 1 contacts) only apply if you work for one company and use Audiences as your database.
+5. Keep audiences fresh with signals (`clay signals`) for job changes, new hires, funding and job posts, or a recurring agent schedule (`clay schedules`). Show the cost before turning anything on.
+
+## 5. Improve and reuse
+
+1. **Improve a Claygent before scaling it.** The user hand checks 20 to 50 rows so the right answers are known. Then rewrite and test the Claygent prompt on those rows, round by round, reporting accuracy and cost per row each round, until accuracy stops going up. Eric took a "find the owner of this local business" Claygent from about 50% to 88% correct on 1,000 rows this way, at about 0.1p per row.
+2. **Save the winner** as a saved Claygent (template) and as a function, so every workflow reuses it. Add it to "Reuse first" in the preferences file.
+3. **Turn other repeated steps into functions:** the email waterfall, company name to domain, and every HTTP API call they use often (one function per API so the rate limit is shared).
+
+## Troubleshooting
+
+- A run stopped with a credit limit error while the workspace has credits: a per-user credit limit is set. Only a workspace admin can change it.
+- A command fails: `clay <group> <cmd> --help`, then `clay support` for the support link. Report bugs with `clay feedback`.
+- The build looks nothing like the user's style: the preferences file is missing or stale, rerun Train.
