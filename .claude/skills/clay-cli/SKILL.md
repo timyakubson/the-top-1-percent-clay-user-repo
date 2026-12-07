@@ -87,20 +87,18 @@ If `context/clay-preferences.md` does not exist and the user asks to build, offe
 
 ## 4. Audiences (your mini database in Clay)
 
-1. Audiences come in two types: **people** and **companies**. Never put companies in a people audience. Job lists: the CLI has no jobs audience, so keep job data as its own list or as signals on companies (`clay signals`), and say so.
+1. Audiences come in two types: **people** and **companies**. Never put companies in a people audience.
 2. **Before paying for data**, check what is already there: `clay audiences list --entity-type people` (or `companies`), then `clay audiences records search-count`. Only enrich or search for what is missing.
-3. **Move up-to-date tables in.** Find tables with data from the last few months (`clay tables list`, `clay tables rows`) and show the counts. Two ways in, explain both and let the user pick:
-   - In the Clay app: Audiences, Sources, add the table as a source (simplest).
-   - Through a workflow that writes back to the audience (mode 3, step 8).
-   The CLI reads audience records but does not add them directly.
+3. **Move up-to-date tables in.** Find tables with data from the last few months (`clay tables list`, `clay tables rows`) and show the counts. Then build a workflow that reads those rows and writes them to the right audience through the write back step (`clay workflows ensure-audience-writeback`, mode 3 step 8). Dedupe against what is already in the audience first. The CLI cannot add audience records directly, the write back step is how data gets in.
 4. **Segments** are lists within the list, filters set because the message changes (CMOs vs directors of paid media, banks vs credit unions). The four default segments (TAM companies, TAM contacts, ABM tier 1 companies, ABM tier 1 contacts) only apply if you work for one company and use Audiences as your database.
 5. Keep audiences fresh with signals (`clay signals`) for job changes, new hires, funding and job posts, or a recurring agent schedule (`clay schedules`). Show the cost before turning anything on.
 
 ## 5. Improve and reuse
 
-1. **Improve a Claygent before scaling it.** The user hand checks 20 to 50 rows so the right answers are known. Then rewrite and test the Claygent prompt on those rows, round by round, reporting accuracy and cost per row each round, until accuracy stops going up. Eric took a "find the owner of this local business" Claygent from about 50% to 88% correct on 1,000 rows this way, at about 0.1p per row.
-2. **Save the winner** as a saved Claygent (template) and as a function, so every workflow reuses it. Add it to "Reuse first" in the preferences file.
-3. **Turn other repeated steps into functions:** the email waterfall, company name to domain, and every HTTP API call they use often (one function per API so the rate limit is shared).
+1. **Write Claygent prompts with the pattern in `references/claygent-prompts.md`** (input, one task, exact output).
+2. **Improve a Claygent before scaling it.** The user hand checks 20 to 50 rows so the right answers are known. Then rewrite and test the Claygent prompt on those rows, round by round, reporting accuracy and cost per row each round, until accuracy stops going up. Eric took a "find the owner of this local business" Claygent from about 50% to 88% correct on 1,000 rows this way, at about 0.1p per row.
+3. **Save the winner** as a saved Claygent (template) and as a function, so every workflow reuses it. Add it to "Reuse first" in the preferences file.
+4. **Turn other repeated steps into functions:** the email waterfall, company name to domain, and every HTTP API call they use often (one function per API so the rate limit is shared).
 
 ## Troubleshooting
 
