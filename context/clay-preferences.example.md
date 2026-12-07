@@ -2,10 +2,18 @@
 
 Copy this file to `context/clay-preferences.md`, or let the `clay-cli` skill write it for you in Train mode. Your copy stays on your computer (it is in .gitignore).
 
+## Workspaces
+- Build workspace (new workflows go here): <name, id>
+- Learned from: <workspace name: what was good there>
+- Notes per workspace: `context/clay-training/<workspace name>.md`
+
+| Workspace | Own API key connections |
+|---|---|
+| <name> | <e.g. ZenRows, LeadMagic> |
+
 ## Safety
 - Never run more than 5 rows on a test without my OK.
 - Show the credit cost before any run. Check the balance before and after.
-- Workspace I build in: <name>
 
 ## Naming
 - Workflows: <for example "Client - ICP - date">

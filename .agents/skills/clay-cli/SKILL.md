@@ -21,7 +21,7 @@ Built from Eric Nowoslawski's advice (Clay, Dec 2026) and Tim Yakubson's cohort 
 
 1. **5 rows max on any test.** Never run more than 5 rows without the user typing OK.
 2. **Cost before credits.** Before any run, say the expected credit cost per row and in total. Run `clay credits balance` before and after every run and report the difference.
-3. **Right workspace.** Before building anything, run `clay whoami` and say which workspace you are in. Never build in a client's or employer's workspace unless the user names it.
+3. **Right workspace.** Before building anything, run `clay workspaces current` and say which workspace you are in. Never build in a client's or employer's workspace unless the user names it. `clay workspaces switch` changes the workspace for every later command, so after any switch, switch back to the build workspace and confirm it.
 4. **No new tables.** Every new build is a workflow. Exception: someone who has never used Clay can build one or two tables in the Clay app to learn how it works, and for a Clay certification, which is graded on tables.
 5. **Read the preferences file first.** If `context/clay-preferences.md` exists, follow it. If something is built differently from the user's way, ask "Add that to your preferences file?" and write it there when they say yes.
 6. **Fix the prompt, not the output.** If a test result is wrong, change the prompt or the preferences file, then rerun the 5 rows. Never hand-edit results to make a test pass.
@@ -57,15 +57,27 @@ If `context/clay-preferences.md` does not exist and the user asks to build, offe
 
 ## 2. Train (Eric's method)
 
-1. **Learn how they build.** If they have built Clay tables before, use `clay tables list`, `clay workbooks list`, `clay tables columns` and `clay functions list` to review them, then write `context/clay-preferences.md` from `context/clay-preferences.example.md`:
-   - how they name tables, columns, workbooks and workflows
-   - which enrichments and providers they use most
-   - which connections use their own API keys and which cost Clay credits
+1. **Choose the workspaces to learn from.** Most people have built tables in more than one workspace (their own, an agency's, clients'). Learning from all of them gives a better picture of how they build.
+   - Run `clay workspaces list` and show what they are signed into.
+   - Ask: "Which other workspaces have you built good tables in?" and "Which one workspace should new workflows be built in?" (the build workspace).
+   - To add missing ones, the user runs `clay login` again and ticks every workspace they want on the consent screen (up to 10 per sign in, run it again for more; signing in keeps the ones they already have). With `clay login --device` it is one workspace per run. They can only add workspaces they are a member of. For a client workspace they have left, they ask the client to invite them back, or skip it.
+   - Confirm the final list with `clay workspaces list`.
+2. **Study each workspace, one at a time, read only.** For each workspace on the list:
+   - `clay workspaces switch <id>`, then `clay workspaces current` to confirm.
+   - Review with read commands only: `clay tables list` (in shared workspaces add `--filter owner.id=<their user id from clay whoami>` to see only their own tables), `clay workbooks list`, `clay tables columns`, `clay functions list`, `clay claygents list`, `clay routines list`. Never create, run or change anything in a workspace you are studying.
+   - Big workspace? Ask which tables are their best or most used, or start with the 20 most recently created. Skip tests and copies.
+   - Write notes to `context/clay-training/<workspace name>.md`: naming, structure, enrichments and providers, connections with their own API keys, Claygents and functions worth reusing.
+3. **Merge into one preferences file.** Write `context/clay-preferences.md` from `context/clay-preferences.example.md`:
+   - patterns that repeat across workspaces become the rules
+   - where workspaces disagree (for example two naming styles), show both and ask which wins
+   - connections and API keys belong to one workspace and do not carry over, so list them per workspace and mark which ones the build workspace still needs
+   - client specific details (their ICP, their messaging) stay in that workspace's notes, not in the general rules
    - the 5-row rule and the cost rule
    Show the file before saving it. Ask: "Anything wrong or missing?"
-2. **Carry over what exists.** List saved Claygents (`clay claygents list`), functions and routines (`clay functions list`, `clay routines list`). Record them in the preferences file under "Reuse first" so you reuse them instead of rebuilding. Then look at the enrichments they use most and suggest templates and functions to create. Show the list, build nothing yet.
-3. **Check costs (Clay changes its data credit prices, so check the current ones).** For every provider where they use their own key, ask which plan they are on with that vendor directly. Compare their cost per lookup with Clay's current data credit price. Write the cheaper option per provider into the preferences file. Never guess a vendor's price, ask the user or check the vendor's pricing page.
-4. **Add their rules.** Offer these examples and write the ones they want:
+4. **Switch back** to the build workspace and confirm with `clay workspaces current`.
+5. **Carry over what exists.** In each workspace you studied, and in the build workspace, list saved Claygents (`clay claygents list`), functions and routines (`clay functions list`, `clay routines list`). Record them in the preferences file under "Reuse first" so you reuse them instead of rebuilding. Saved Claygents and functions live in the workspace they were made in, so for ones found in another workspace, offer to recreate them in the build workspace (show the plan and cost first). Then look at the enrichments they use most and suggest templates and functions to create. Show the list, build nothing yet.
+6. **Check costs (Clay changes its data credit prices, so check the current ones).** For every provider where they use their own key, ask which plan they are on with that vendor directly. Compare their cost per lookup with Clay's current data credit price. Write the cheaper option per provider into the preferences file. Never guess a vendor's price, ask the user or check the vendor's pricing page.
+7. **Add their rules.** Offer these examples and write the ones they want:
    - "Scrape websites with my own ZenRows key, not Clay's scrape website action."
    - "Run Claygent first. Keep the answer if confidence is medium or higher. If low or not found, send it to Exa as a backup."
    - "Find emails cheapest first. Stop at the first verified email."

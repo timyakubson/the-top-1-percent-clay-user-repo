@@ -17,7 +17,7 @@ Use Clay the way the top 1% of users do now: through the Clay CLI inside your AI
 
 1. Clone this repo and open your AI coding agent inside it.
 2. Say: "Set up Clay."
-3. Then: "Train the CLI on how I build."
+3. Then: "Train the CLI on how I build." Built tables in more than one Clay workspace? It will help you sign into all of them, learn from each, and merge what it learns into one preferences file.
 4. Then dictate your first job, for example: "Find chief marketing officers at banks with 50 to 200 employees and find their work emails."
 
 ## Works with any AI coding agent
